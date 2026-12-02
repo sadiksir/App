@@ -16,7 +16,11 @@
         }
 
         body {
-            background-color: #02040a;
+            background-color: #070502;
+            background-image:
+                radial-gradient(900px 520px at 12% -5%, rgba(245,179,1,.16), transparent 60%),
+                radial-gradient(800px 520px at 100% 100%, rgba(239,68,68,.12), transparent 60%);
+            background-attachment: fixed;
             color: #ffffff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             min-height: 100vh;
@@ -39,7 +43,7 @@
             position: fixed;
             width: 300px;
             height: 300px;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.4) 0%, rgba(147, 51, 234, 0.2) 50%, transparent 75%);
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.4) 0%, rgba(245, 179, 1, 0.2) 50%, transparent 75%);
             border-radius: 50%;
             pointer-events: none;
             transform: translate(-50%, -50%);
@@ -51,7 +55,7 @@
         }
 
         .glass-card {
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(28, 20, 8, 0.6);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -59,12 +63,12 @@
             transition: all 0.3s ease;
         }
         .glass-card:hover {
-            border-color: rgba(96, 165, 250, 0.5);
-            box-shadow: 0 12px 40px 0 rgba(59, 130, 246, 0.35);
+            border-color: rgba(245, 179, 1, 0.5);
+            box-shadow: 0 12px 40px 0 rgba(239, 68, 68, 0.35);
             transform: translateY(-3px);
         }
         .btn-action {
-            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
             transition: all 0.2s ease;
         }
         .btn-action:active {
@@ -82,7 +86,7 @@
     <header class="glass-card rounded-2xl p-4 mb-8 flex justify-between items-center max-w-6xl mx-auto w-full relative z-10">
         <div class="flex items-center space-x-3">
             <span class="text-2xl">🛠️</span>
-            <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Sadik Smart Tools</h1>
+            <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-red-400 to-amber-400 bg-clip-text text-transparent">Sadik Smart Tools</h1>
         </div>
         <a href="index.html" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-sm font-medium transition active:scale-95">← Back Home</a>
     </header>
@@ -100,30 +104,30 @@
 
         <!-- 1. IMAGE TO PDF TOOL -->
         <div id="tool-img2pdf" class="tool-section glass-card rounded-3xl p-6 md:p-8 space-y-5">
-            <h2 class="text-2xl font-bold text-blue-300">📄 Image to PDF Converter</h2>
+            <h2 class="text-2xl font-bold text-red-300">📄 Image to PDF Converter</h2>
             <p class="text-gray-400 text-sm">এক বা একাধিক ছবি সিলেক্ট করো এবং সাথে সাথে PDF হিসেবে ডাউনলোড করো।</p>
-            <input type="file" id="img2pdf-input" accept="image/*" multiple class="block w-full text-sm text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer bg-black/30 p-3 rounded-xl border border-white/10">
+            <input type="file" id="img2pdf-input" accept="image/*" multiple class="block w-full text-sm text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-red-600 file:text-white hover:file:bg-red-500 cursor-pointer bg-black/30 p-3 rounded-xl border border-white/10">
             <button onclick="convertImagesToPDF()" class="btn-action w-full py-3.5 rounded-xl font-bold text-white shadow-lg">Convert & Download PDF</button>
         </div>
 
         <!-- 2. MERGE PDF TOOL -->
         <div id="tool-pdfmerge" class="tool-section hidden glass-card rounded-3xl p-6 md:p-8 space-y-5">
-            <h2 class="text-2xl font-bold text-purple-300">📑 Merge Multiple PDFs</h2>
+            <h2 class="text-2xl font-bold text-amber-300">📑 Merge Multiple PDFs</h2>
             <p class="text-gray-400 text-sm">একাধিক PDF ফাইল সিলেক্ট করে একটি মাত্র PDF ফাইলে জোড়া লাগাও।</p>
-            <input type="file" id="pdfmerge-input" accept="application/pdf" multiple class="block w-full text-sm text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-purple-600 file:text-white hover:file:bg-purple-500 cursor-pointer bg-black/30 p-3 rounded-xl border border-white/10">
+            <input type="file" id="pdfmerge-input" accept="application/pdf" multiple class="block w-full text-sm text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-amber-600 file:text-white hover:file:bg-amber-500 cursor-pointer bg-black/30 p-3 rounded-xl border border-white/10">
             <button onclick="mergePDFs()" class="btn-action w-full py-3.5 rounded-xl font-bold text-white shadow-lg">Merge & Download PDF</button>
         </div>
 
         <!-- 3. IMAGE FORMAT CHANGER & RESIZER -->
         <div id="tool-imgedit" class="tool-section hidden glass-card rounded-3xl p-6 md:p-8 space-y-5">
-            <h2 class="text-2xl font-bold text-cyan-300">🖼️ Image Format Changer & Resizer</h2>
+            <h2 class="text-2xl font-bold text-yellow-300">🖼️ Image Format Changer & Resizer</h2>
             <p class="text-gray-400 text-sm">ছবির ফরম্যাট (JPG, PNG, WEBP) পরিবর্তন করো এবং ডাউনলোড করো।</p>
-            <input type="file" id="imgedit-input" accept="image/*" class="block w-full text-sm text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-cyan-600 file:text-white hover:file:bg-cyan-500 cursor-pointer bg-black/30 p-3 rounded-xl border border-white/10">
+            <input type="file" id="imgedit-input" accept="image/*" class="block w-full text-sm text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-yellow-600 file:text-white hover:file:bg-yellow-500 cursor-pointer bg-black/30 p-3 rounded-xl border border-white/10">
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="text-xs text-gray-400 block mb-1">Select Output Format:</label>
-                    <select id="img-format" class="w-full bg-slate-900 border border-white/15 rounded-xl p-3 text-white">
+                    <select id="img-format" class="w-full bg-stone-900 border border-white/15 rounded-xl p-3 text-white">
                         <option value="image/jpeg">JPG / JPEG</option>
                         <option value="image/png">PNG</option>
                         <option value="image/webp">WEBP</option>
@@ -131,7 +135,7 @@
                 </div>
                 <div>
                     <label class="text-xs text-gray-400 block mb-1">Resize Width (px):</label>
-                    <input type="number" id="img-width" placeholder="যেমন: 800" class="w-full bg-slate-900 border border-white/15 rounded-xl p-3 text-white">
+                    <input type="number" id="img-width" placeholder="যেমন: 800" class="w-full bg-stone-900 border border-white/15 rounded-xl p-3 text-white">
                 </div>
             </div>
             <button onclick="processImage()" class="btn-action w-full py-3.5 rounded-xl font-bold text-white shadow-lg">Convert & Download Image</button>
@@ -139,10 +143,10 @@
 
         <!-- 4. DOCUMENT & TEXT EDITOR -->
         <div id="tool-docedit" class="tool-section hidden glass-card rounded-3xl p-6 md:p-8 space-y-5">
-            <h2 class="text-2xl font-bold text-emerald-300">📝 Live Document Editor</h2>
+            <h2 class="text-2xl font-bold text-amber-300">📝 Live Document Editor</h2>
             <p class="text-gray-400 text-sm">এখানে তোমার নোট বা ডকুমেন্ট লিখে ফাইল হিসেবে সেভ করো।</p>
             <input type="text" id="doc-filename" placeholder="ফাইলের নাম (যেমন: notes)" class="w-full bg-black/30 border border-white/15 rounded-xl px-4 py-2.5 text-white">
-            <textarea id="doc-content" rows="8" placeholder="এখানে লেখালেখি করো..." class="w-full bg-black/30 border border-white/15 rounded-xl p-4 text-white focus:outline-none focus:border-emerald-400"></textarea>
+            <textarea id="doc-content" rows="8" placeholder="এখানে লেখালেখি করো..." class="w-full bg-black/30 border border-white/15 rounded-xl p-4 text-white focus:outline-none focus:border-amber-400"></textarea>
             <div class="grid grid-cols-2 gap-4">
                 <button onclick="downloadDoc('txt')" class="py-3 bg-white/10 hover:bg-white/20 active:scale-95 rounded-xl font-semibold transition">Save as .TXT</button>
                 <button onclick="downloadDoc('doc')" class="btn-action py-3 rounded-xl font-semibold text-white">Save as Word (.DOC)</button>
@@ -291,7 +295,7 @@
                 radius: Math.random() * 2.8 + 1,
                 vx: (Math.random() - 0.5) * 0.9,
                 vy: (Math.random() - 0.5) * 0.9,
-                color: Math.random() > 0.4 ? 'rgba(96, 165, 250, 0.8)' : 'rgba(167, 139, 250, 0.8)'
+                color: Math.random() > 0.4 ? 'rgba(239, 68, 68, 0.85)' : 'rgba(245, 179, 1, 0.85)'
             });
         }
 
@@ -317,7 +321,7 @@
                     p.y += (dy / distance) * force * 4;
 
                     ctx.beginPath();
-                    ctx.strokeStyle = `rgba(96, 165, 250, ${force * 0.4})`;
+                    ctx.strokeStyle = `rgba(239, 68, 68, ${force * 0.4})`;
                     ctx.lineWidth = 0.9;
                     ctx.moveTo(p.x, p.y);
                     ctx.lineTo(pointer.x, pointer.y);
@@ -328,7 +332,7 @@
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
                 ctx.fillStyle = p.color;
                 ctx.shadowBlur = 10;
-                ctx.shadowColor = '#60a5fa';
+                ctx.shadowColor = '#f5b301';
                 ctx.fill();
                 ctx.shadowBlur = 0;
             }
