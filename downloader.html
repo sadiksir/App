@@ -214,42 +214,10 @@ footer a{ color: var(--text-lo); }
   <div class="glass hero">
     <div class="glyph">🎬</div>
     <h1 class="bn">লিংক দাও, ভিডিও নাও</h1>
-    <p class="bn">ইউটিউব, টিকটক, ইনস্টাগ্রাম বা ফেসবুক — YouTube লিংক সরাসরি চলবে (RapidAPI)। * চিহ্নিতগুলোর জন্য cobalt instance লাগবে।</p>
-    <div class="platform-row">
-      <span class="pchip">YouTube</span>
-      <span class="pchip">TikTok*</span>
-      <span class="pchip">Instagram*</span>
-      <span class="pchip">Facebook*</span>
-    </div>
+    <p class="bn">YouTube লিংক পেস্ট করো, ভিডিও বা MP3 বেছে নিয়ে ডাউনলোড করো।</p>
+    <div class="platform-row"><span class="pchip">YouTube</span></div>
   </div>
 
-
-  <div class="glass settings">
-    <button type="button" class="settings-head tap" id="settingsToggle">
-      <span class="bn">⚙️ API সেটিংস</span>
-      <span class="caret">▾</span>
-    </button>
-    <div class="settings-body" id="settingsBody">
-      <div class="field">
-        <label>RapidAPI Key (YouTube)</label>
-        <input type="text" id="rapidKey" placeholder="x-rapidapi-key" autocomplete="off" spellcheck="false">
-      </div>
-      <p class="hint bn">কী-টা শুধু এই ব্রাউজারে (localStorage) সেভ থাকে — ওয়েবসাইটের কোডে বসানো নেই, তাই GitHub-এ কেউ দেখতে পাবে না।</p>
-      <div class="field">
-        <label class="bn">Cobalt instance API URL (ঐচ্ছিক — TikTok/Instagram/Facebook এর জন্য)</label>
-        <input type="url" id="instanceUrl" placeholder="https://api.your-instance.example.com">
-      </div>
-      <div class="field">
-        <label class="bn">Cobalt API Key (লাগলে)</label>
-        <input type="text" id="instanceKey" placeholder="Api-Key xxxxxxxx">
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button type="button" class="btn ghost tap" id="saveSettingsBtn" style="flex:1">সেভ করো</button>
-        <button type="button" class="btn ghost tap" id="testApiBtn" style="flex:1">🔧 API টেস্ট করো</button>
-      </div>
-      <div id="testResult"></div>
-    </div>
-  </div>
 
   <div class="glass action">
     <div class="glyph">⬇️</div>
@@ -266,7 +234,7 @@ footer a{ color: var(--text-lo); }
     </div>
 
     <div class="urlrow">
-      <input type="url" id="videoUrl" placeholder="ভিডিওর লিংক পেস্ট করুন (https://...)">
+      <input type="url" id="videoUrl" placeholder="YouTube লিংক পেস্ট করুন (https://...)">
       <button class="btn tap" id="fetchBtn">Fetch Video</button>
     </div>
   </div>
@@ -275,7 +243,10 @@ footer a{ color: var(--text-lo); }
     <div id="resultContent"></div>
   </div>
 
-  <footer>© 2026 Sadik Tool's</footer>
+  <footer>© 2026 Sadik Tool's<br>
+    <button type="button" class="btn ghost tap" id="testApiBtn" style="margin-top:10px;font-size:11px;padding:7px 12px">🔧 API টেস্ট</button>
+    <div id="testResult"></div>
+  </footer>
 </div>
 
 <script>
@@ -338,55 +309,30 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches) tick();
 /* ---------- helpers ---------- */
 function $(id){ return document.getElementById(id); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function toast(msg){
-  var t = document.createElement("div");
-  t.textContent = msg;
-  t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(30,20,6,.95);border:1px solid rgba(245,179,1,.45);color:#fdf6e7;padding:11px 18px;border-radius:13px;font-size:13px;font-weight:600;z-index:99;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)";
-  document.body.appendChild(t);
-  setTimeout(function(){ t.remove(); }, 2400);
-}
-function note(html, kind){
-  var style = kind==="ok" ? ' style="border-color:rgba(245,179,1,.4);background:rgba(245,179,1,.08);color:#ffe3a3"' : "";
+function note(html, ok){
+  var style = ok ? ' style="border-color:rgba(245,179,1,.4);background:rgba(245,179,1,.08);color:#ffe3a3"' : "";
   return '<div class="note bn"'+style+'>'+html+'</div>';
 }
-
-/* ---------- settings ---------- */
-var settingsToggle = $("settingsToggle"), settingsBody = $("settingsBody");
-function setDrawer(open){ settingsBody.hidden = !open; settingsToggle.classList.toggle("open", open); }
-settingsToggle.addEventListener("click", function(){ setDrawer(settingsBody.hidden); });
-function lsGet(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } }
-function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-$("rapidKey").value = lsGet("rapid_key");
-$("instanceUrl").value = lsGet("cobalt_instance_url");
-$("instanceKey").value = lsGet("cobalt_instance_key");
-setDrawer(!$("rapidKey").value && !$("instanceUrl").value);
-$("saveSettingsBtn").addEventListener("click", function(){
-  lsSet("rapid_key", $("rapidKey").value.trim());
-  lsSet("cobalt_instance_url", $("instanceUrl").value.trim());
-  lsSet("cobalt_instance_key", $("instanceKey").value.trim());
-  setDrawer(false); toast("সেভ হয়েছে।");
-});
 
 /* ---------- quality chips ---------- */
 var quality = "1080";
 document.querySelectorAll(".qchip").forEach(function(chip){
   chip.addEventListener("click", function(){
-    document.querySelectorAll(".qchip").forEach(function(c){ c.classList.remove("sel"); });
+    document.querySelectorAll("#qualityGroup .qchip").forEach(function(c){ c.classList.remove("sel"); });
     chip.classList.add("sel"); quality = chip.dataset.q;
   });
 });
 
 /* ====================================================================
-   RapidAPI: "YouTube MP3 Audio Video downloader" (শুধু YouTube)
-   এন্ডপয়েন্টের পাথগুলো এখানে এক জায়গায় — যদি টেস্টে অন্য পাথ লাগে,
-   শুধু এই চারটা লাইন বদলালেই হবে।
+   RapidAPI: "YouTube MP3 Audio Video downloader" — ব্যক্তিগত ব্যবহার
+   এন্ডপয়েন্টের পাথ বদলাতে হলে শুধু EP-এর লাইনগুলো বদলাও।
 ==================================================================== */
 var RAPID_HOST = "youtube-mp3-audio-video-downloader.p.rapidapi.com";
+var RAPID_KEY  = "0da72d84afmsh829ea29a94eda10p1ad1d4jsn337f8047c2a8";
 var EP = {
   quality: "/get_available_quality/{id}",
   video:   "/download_video/{id}",
-  audio:   "/download_audio/{id}",
-  info:    "/get-video-info/{id}"
+  audio:   "/download_audio/{id}"
 };
 
 function ytId(u){
@@ -394,11 +340,9 @@ function ytId(u){
   return m ? m[1] : null;
 }
 async function rapid(path, params){
-  var key = $("rapidKey").value.trim() || lsGet("rapid_key");
-  if(!key) throw new Error("আগে সেটিংসে RapidAPI Key বসাও।");
   var url = "https://" + RAPID_HOST + path;
   if(params){ url += "?" + new URLSearchParams(params).toString(); }
-  var res = await fetch(url, { headers: { "x-rapidapi-key": key, "x-rapidapi-host": RAPID_HOST } });
+  var res = await fetch(url, { headers: { "x-rapidapi-key": RAPID_KEY, "x-rapidapi-host": RAPID_HOST } });
   var text = await res.text(), json = null;
   try{ json = JSON.parse(text); }catch(e){}
   return { status: res.status, ok: res.ok, json: json, text: text };
@@ -406,19 +350,20 @@ async function rapid(path, params){
 /* response-এর ভেতর থেকে প্রথম http লিংক খুঁজে নেয় (ফিল্ডের নাম যা-ই হোক) */
 function findUrl(o){
   if(typeof o === "string") return /^https?:\/\//.test(o) ? o : null;
-  if(o && typeof o === "object"){
-    for(var k in o){ var r = findUrl(o[k]); if(r) return r; }
-  }
+  if(o && typeof o === "object"){ for(var k in o){ var r = findUrl(o[k]); if(r) return r; } }
   return null;
 }
-/* কোয়ালিটির লিস্ট বের করে (array সরাসরি, অথবা কোনো key-এর ভেতরে) */
 function findList(o){
   if(Array.isArray(o)) return o;
-  if(o && typeof o === "object"){
-    for(var k in o){ if(Array.isArray(o[k])) return o[k]; }
-  }
+  if(o && typeof o === "object"){ for(var k in o){ if(Array.isArray(o[k])) return o[k]; } }
   return [];
 }
+var STATUS_MSG = {
+  401:"❌ 401 — Key ভুল বা বন্ধ হয়ে গেছে। RapidAPI থেকে নতুন key নিয়ে কোডের RAPID_KEY বদলাও।",
+  403:"❌ 403 — এই API-তে Subscribe করা নেই। RapidAPI-তে API পেজে গিয়ে Free/Basic প্ল্যানে Subscribe করো।",
+  404:"⚠️ 404 — এন্ডপয়েন্টের পাথ মেলেনি। নিচের raw উত্তরটা কপি করে আমাকে পাঠাও, আমি ঠিক করে দেব।",
+  429:"⚠️ 429 — আজকের/মাসের লিমিট শেষ। RapidAPI ড্যাশবোর্ডে usage দেখো।"
+};
 
 $("testApiBtn").addEventListener("click", async function(){
   var box = $("testResult");
@@ -427,15 +372,16 @@ $("testApiBtn").addEventListener("click", async function(){
     var t0 = performance.now();
     var r = await rapid(EP.quality.replace("{id}", "dQw4w9WgXcQ"));
     var ms = Math.round(performance.now() - t0);
-    var msg = {200:"✅ কাজ করছে — API কী ঠিক আছে।",401:"❌ 401 — Key ভুল।",403:"❌ 403 — এই API-তে তুমি Subscribe করোনি (RapidAPI-তে Basic/Free প্ল্যানে Subscribe করো)।",404:"⚠️ 404 — পাথ মেলেনি। এন্ডপয়েন্টের নাম বদলাতে হবে — নিচের raw উত্তরটা আমাকে পাঠাও।",429:"⚠️ 429 — লিমিট শেষ।"}[r.status] || ("⚠️ স্ট্যাটাস " + r.status);
-    box.innerHTML = note("<span></span><span>"+msg+"<br>স্ট্যাটাস: "+r.status+" ("+ms+"ms)</span>", r.ok ? "ok" : "") +
+    var msg = r.ok ? "✅ API কাজ করছে।" : (STATUS_MSG[r.status] || ("⚠️ স্ট্যাটাস " + r.status));
+    box.innerHTML = note("<span></span><span>"+msg+"<br>স্ট্যাটাস: "+r.status+" ("+ms+"ms)</span>", r.ok) +
       '<div class="rawbox">'+escapeHtml(r.text).slice(0,1200)+'</div>';
   }catch(err){
-    box.innerHTML = note("<span>❌</span><span>"+escapeHtml(err.message||"network error")+"</span>");
+    box.innerHTML = note("<span>❌</span><span>নেটওয়ার্ক/CORS সমস্যা: "+escapeHtml(err.message||"error")+"</span>");
   }
 });
 
 /* ---------- result rendering ---------- */
+var fetchBtn = $("fetchBtn"), resultBox = $("resultBox"), resultContent = $("resultContent");
 function show(html){ resultBox.hidden = false; resultContent.innerHTML = html; resultBox.scrollIntoView({behavior:"smooth", block:"nearest"}); }
 function loading(msg){ show('<div class="spinner"></div><p class="msg bn">'+escapeHtml(msg)+'</p>'); }
 function errorBox(msg, raw){
@@ -445,43 +391,42 @@ function dlLink(url, label){
   return '<a class="dlbtn tap" href="'+escapeHtml(url)+'" target="_blank" rel="noopener" download>'+label+'</a>';
 }
 
-var fetchBtn = $("fetchBtn"), resultBox = $("resultBox"), resultContent = $("resultContent");
 fetchBtn.addEventListener("click", fetchVideo);
 $("videoUrl").addEventListener("keydown", function(e){ if(e.key === "Enter") fetchVideo(); });
 
 async function fetchVideo(){
   var link = $("videoUrl").value.trim();
-  if(!/^https?:\/\//i.test(link)){ errorBox("সঠিক লিংক দাও (https:// দিয়ে শুরু)।"); return; }
+  var id = ytId(link);
+  if(!id){ errorBox("সঠিক YouTube লিংক দাও (youtube.com / youtu.be / shorts)।"); return; }
   fetchBtn.disabled = true;
-  try{
-    var id = ytId(link);
-    if(id) await fetchYouTube(id, link);
-    else await fetchCobalt(link);
-  }catch(err){
-    errorBox(err.message || "অজানা সমস্যা");
-  }finally{ fetchBtn.disabled = false; }
+  try{ await fetchYouTube(id); }
+  catch(err){ errorBox(err.message || "অজানা সমস্যা"); }
+  finally{ fetchBtn.disabled = false; }
 }
 
-/* ---- YouTube via RapidAPI ---- */
-async function fetchYouTube(id, link){
+async function fetchYouTube(id){
   loading("YouTube থেকে তথ্য আনা হচ্ছে...");
   var r = await rapid(EP.quality.replace("{id}", id));
-  if(!r.ok) throw new Error("API স্ট্যাটাস "+r.status+" — সেটিংসের 'API টেস্ট' চাপো, কারণ দেখাবে.");
+  if(!r.ok){ errorBox(STATUS_MSG[r.status] || ("API স্ট্যাটাস "+r.status), r.text); return; }
   var list = findList(r.json).map(function(it){
     if(typeof it !== "object" || !it) it = { quality: it };
     var label = it.qualityLabel || it.resolution || it.label || (it.height ? it.height+"p" : "") || it.quality || it.itag || "?";
     var param = it.quality !== undefined ? it.quality : (it.id !== undefined ? it.id : it.itag);
     return { label: String(label), param: param, type: String(it.type || it.mimeType || it.format || ""), raw: it };
   });
-  var audioOnly = list.filter(function(x){ return /audio/i.test(x.type) || /kbps|audio/i.test(x.label); });
-  var videos = list.filter(function(x){ return audioOnly.indexOf(x) < 0; });
+  var videos = list.filter(function(x){ return !(/audio/i.test(x.type) || /kbps|audio/i.test(x.label)); });
 
-  var html = '<div class="glyph">🎬</div><h3 class="bn">ভিডিও রেডি — কোয়ালিটি বেছে নাও</h3><div class="meta">youtube.com/watch?v='+id+'</div><div class="qgroup" style="justify-content:center">';
+  var html = '<div class="glyph">🎬</div><h3 class="bn">রেডি — কোয়ালিটি বেছে নাও</h3><div class="meta">youtube.com/watch?v='+id+'</div><div class="qgroup" style="justify-content:center">';
   videos.forEach(function(v, i){
     var pref = v.label.indexOf(quality) >= 0 ? " sel" : "";
-    html += '<button class="qchip tap'+pref+'" data-kind="video" data-i="'+i+'">🎬 '+escapeHtml(v.label)+'</button>';
+    var size = v.raw && v.raw.size ? ' <small>('+escapeHtml(v.raw.size)+')</small>' : "";
+    html += '<button class="qchip tap'+pref+'" data-kind="video" data-i="'+i+'">🎬 '+escapeHtml(v.label)+size+'</button>';
   });
-  html += '<button class="qchip tap" data-kind="audio">🎵 MP3</button></div><div id="dlOut" style="margin-top:14px"></div>';
+  html += '</div><p class="hint bn" style="margin:16px 0 8px">🎵 শুধু অডিও (MP3) — বিটরেট যত বেশি, কোয়ালিটি ও সাইজ তত বেশি</p><div class="qgroup" style="justify-content:center">';
+  [[64,"~0.5"],[128,"~1"],[192,"~1.4"],[320,"~2.4"]].forEach(function(a){
+    html += '<button class="qchip tap" data-kind="audio" data-br="'+a[0]+'">🎵 '+a[0]+' kbps <small>('+a[1]+' MB/মিনিট)</small></button>';
+  });
+  html += '</div><div id="dlOut" style="margin-top:14px"></div>';
   if(!videos.length) html += '<div class="rawbox">'+escapeHtml(r.text).slice(0,800)+'</div>';
   show(html);
 
@@ -491,41 +436,17 @@ async function fetchYouTube(id, link){
       out.innerHTML = '<div class="spinner"></div>';
       try{
         var res;
-        if(b.dataset.kind === "audio") res = await rapid(EP.audio.replace("{id}", id));
+        if(b.dataset.kind === "audio") res = await rapid(EP.audio.replace("{id}", id), { bitrate: b.dataset.br });
         else{
           var v = videos[+b.dataset.i];
           res = await rapid(EP.video.replace("{id}", id), v.param !== undefined ? { quality: v.param } : null);
         }
         var u = findUrl(res.json);
-        if(u) out.innerHTML = dlLink(u, "⬇️ ডাউনলোড ("+escapeHtml(b.textContent.replace(/^\S+\s/,""))+")") +
-          '<p class="hint bn" style="text-align:center">লিংক কিছুক্ষণ পর মেয়াদ শেষ হয়ে যায় — এখনই ডাউনলোড করো।</p>';
-        else out.innerHTML = note("<span>⚠️</span><span>ডাউনলোড লিংক পাওয়া যায়নি (স্ট্যাটাস "+res.status+").</span>") + '<div class="rawbox">'+escapeHtml(res.text).slice(0,800)+'</div>';
+        if(u) out.innerHTML = dlLink(u, "⬇️ ডাউনলোড") + '<p class="hint bn" style="text-align:center">লিংকের মেয়াদ অল্প সময়ের — এখনই ডাউনলোড করো।</p>';
+        else out.innerHTML = note("<span>⚠️</span><span>"+escapeHtml(STATUS_MSG[res.status] || "ডাউনলোড লিংক পাওয়া যায়নি (স্ট্যাটাস "+res.status+")")+"</span>") + '<div class="rawbox">'+escapeHtml(res.text).slice(0,800)+'</div>';
       }catch(err){ out.innerHTML = note("<span>❌</span><span>"+escapeHtml(err.message)+"</span>"); }
     });
   });
-}
-
-/* ---- বাকি প্ল্যাটফর্ম: cobalt (ঐচ্ছিক) ---- */
-async function fetchCobalt(link){
-  var inst = ($("instanceUrl").value.trim() || lsGet("cobalt_instance_url")).replace(/\/+$/,"");
-  if(!inst){
-    throw new Error("এই লিংকটা YouTube না। TikTok/Instagram/Facebook এর জন্য সেটিংসে একটা cobalt instance URL লাগবে — আর YouTube লিংক RapidAPI দিয়ে চলবে।");
-  }
-  loading("লিংক প্রসেস হচ্ছে...");
-  var headers = { "Accept":"application/json", "Content-Type":"application/json" };
-  var k = $("instanceKey").value.trim() || lsGet("cobalt_instance_key");
-  if(k) headers["Authorization"] = k;
-  var res = await fetch(inst + "/", { method:"POST", headers: headers, body: JSON.stringify({ url: link, videoQuality: quality, filenameStyle: "pretty" }) });
-  var data = await res.json();
-  if(data.status === "error") throw new Error("cobalt: " + ((data.error && data.error.code) || "error"));
-  if(data.status === "tunnel" || data.status === "redirect"){
-    show('<div class="glyph">✅</div><h3 class="bn">রেডি!</h3><div class="meta">'+escapeHtml(data.filename||"")+'</div>'+dlLink(data.url, "⬇️ ডাউনলোড করো"));
-  }else if(data.status === "picker"){
-    var h = '<div class="glyph">🖼️</div><h3 class="bn">একাধিক আইটেম</h3>';
-    (data.picker||[]).forEach(function(p,i){ h += dlLink(p.url, "⬇️ আইটেম "+(i+1)+" ("+escapeHtml(p.type||"")+")"); });
-    if(data.audio) h += dlLink(data.audio, "🎵 অডিও");
-    show(h);
-  }else throw new Error("অপ্রত্যাশিত উত্তর: " + JSON.stringify(data).slice(0,200));
 }
 })();
 </script>
